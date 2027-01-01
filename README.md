@@ -25,7 +25,8 @@ Requiere **Android 7.0** o superior. Al instalar, Android pedirá permitir
 
 ## ✨ Qué hace
 
-- **Copia con un toque** los números de cuenta de luz, agua, gas, internet… para pegarlos en la app de tu banco.
+- **Muestra en grande** una cuenta al tocarla: ideal para enseñar tu nombre y NIT al cajero.
+- **Copia con un toque** (botón de copiar) los números de cuenta de luz, agua, gas, internet… para pegarlos en la app de tu banco.
 - **Suscripciones** con correo y contraseña. La contraseña queda oculta y solo se ve o copia con huella o PIN.
 - **Entrada protegida** con huella (o PIN de respaldo) cada vez que abres la app.
 - Las contraseñas copiadas se **borran solas del portapapeles** a los 30 segundos.

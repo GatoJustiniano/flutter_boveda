@@ -60,8 +60,9 @@ class _IntroViewState extends State<IntroView> {
     ),
     _IntroPage(
       _circleIcon(Icons.touch_app_rounded, AppTheme.accentBlue),
-      'Copia con un toque',
-      'Toca una cuenta para copiar su número y pégalo en la app de tu banco.\n\n'
+      'Muestra o copia con un toque',
+      'Toca una cuenta para verla en grande, ideal para mostrar tu NIT al cajero. '
+          'Con el botón de copiar, pégala en la app de tu banco.\n\n'
           'Mantén presionada una cuenta para editarla o eliminarla. '
           'Para agregar una cuenta, toca «Agregar» dentro de cada categoría.',
     ),

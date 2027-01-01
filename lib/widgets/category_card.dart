@@ -9,6 +9,9 @@ class CategoryCard extends StatelessWidget {
   final Category category;
   /// password: true copia la contraseña de una suscripción.
   final void Function(AccountEntry entry, bool password) onCopy;
+
+  /// Muestra la cuenta en grande.
+  final void Function(AccountEntry entry) onShow;
   final VoidCallback onEditCategory;
   final VoidCallback onDeleteCategory;
   final VoidCallback onAddEntry;
@@ -19,6 +22,7 @@ class CategoryCard extends StatelessWidget {
     super.key,
     required this.category,
     required this.onCopy,
+    required this.onShow,
     required this.onEditCategory,
     required this.onDeleteCategory,
     required this.onAddEntry,
@@ -163,6 +167,7 @@ class CategoryCard extends StatelessWidget {
                   entry: entry,
                   color: color,
                   onCopy: (password) => onCopy(entry, password),
+                  onShow: () => onShow(entry),
                   onEdit: () => onEditEntry(entry),
                   onDelete: () => onDeleteEntry(entry),
                 );
@@ -194,6 +199,7 @@ class _EntryTile extends StatefulWidget {
   final AccountEntry entry;
   final Color color;
   final void Function(bool password) onCopy;
+  final VoidCallback onShow;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -201,6 +207,7 @@ class _EntryTile extends StatefulWidget {
     required this.entry,
     required this.color,
     required this.onCopy,
+    required this.onShow,
     required this.onEdit,
     required this.onDelete,
   });
@@ -244,7 +251,7 @@ class _EntryTileState extends State<_EntryTile> {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => widget.onCopy(false),
+      onTap: widget.onShow,
       onLongPress: () => _showOptions(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -408,6 +415,11 @@ class _EntryTileState extends State<_EntryTile> {
                   ),
                 ),
                 const Divider(color: AppTheme.dividerColor),
+                ListTile(
+                  leading: const Icon(Icons.zoom_in_rounded, color: AppTheme.accentBlue),
+                  title: const Text('Mostrar en grande'),
+                  onTap: () => run(widget.onShow),
+                ),
                 ListTile(
                   leading: const Icon(Icons.copy_rounded, color: AppTheme.accentBlue),
                   title: Text(entry.isSubscription ? 'Copiar correo' : 'Copiar'),

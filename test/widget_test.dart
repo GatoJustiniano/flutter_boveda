@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -87,6 +88,49 @@ void main() {
     expect(find.text('superSecreta'), findsNothing);
     expect(find.text('9876'), findsNothing);
     expect(find.text('••••••••'), findsNWidgets(2));
+  });
+
+  testWidgets('Tapping an entry shows it large, without copying or leaking the password',
+      (WidgetTester tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied.add((call.arguments as Map)['text'] as String);
+      }
+      return null;
+    });
+    final data = VaultData(categories: [
+      Category(name: 'Facturas', entries: [
+        AccountEntry(label: 'Mi Empresa SRL', value: '1234567890'),
+        AccountEntry(
+          label: 'Netflix',
+          value: 'yo@mail.com',
+          type: EntryType.subscription,
+          password: 'superSecreta',
+        ),
+      ]),
+    ]);
+    FlutterSecureStorage.setMockInitialValues({StoreKeys.vault: data.toJsonString()});
+    AppLockController.instance.debugSetState(AppLockState.unlocked);
+    await tester.pumpWidget(const BovedaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Mi Empresa SRL'));
+    await tester.pumpAndSettle();
+    // Una vez en la lista y otra en el popup.
+    expect(find.text('1234567890'), findsNWidgets(2));
+    expect(copied, isEmpty);
+
+    await tester.tap(find.text('Copiar'));
+    await tester.pumpAndSettle();
+    expect(copied, ['1234567890']);
+    expect(find.text('1234567890'), findsOneWidget);
+
+    await tester.tap(find.text('Netflix'));
+    await tester.pumpAndSettle();
+    expect(find.text('yo@mail.com'), findsNWidgets(2));
+    expect(find.text('superSecreta'), findsNothing);
   });
 
   test('Subscription entries round-trip through JSON', () {

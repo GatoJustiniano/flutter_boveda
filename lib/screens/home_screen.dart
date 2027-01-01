@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../widgets/category_card.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/pin_dialogs.dart';
+import '../widgets/show_entry_dialog.dart';
 import '../services/app_lock.dart';
 import 'intro_screen.dart';
 import '../services/auth_service.dart';
@@ -124,6 +125,7 @@ class _HomeScreenState extends State<HomeScreen>
                 return CategoryCard(
                   category: category,
                   onCopy: (entry, password) => _copyEntry(entry, password: password),
+                  onShow: _showEntry,
                   onEditCategory: () => _showEditCategoryDialog(category),
                   onDeleteCategory: () => _confirmDeleteCategory(category),
                   onAddEntry: () => _showAddEntryDialog(category),
@@ -275,6 +277,19 @@ class _HomeScreenState extends State<HomeScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(text), duration: const Duration(seconds: 2)),
     );
+  }
+
+  Future<void> _showEntry(AccountEntry entry) async {
+    if (entry.value.isEmpty) {
+      _showSnack('⚠️ ${entry.label} no tiene valor para mostrar');
+      return;
+    }
+    if (entry.isSecret &&
+        !await ensureUnlocked(context, reason: 'Mostrar ${entry.label}')) {
+      return;
+    }
+    if (!mounted) return;
+    await showEntryLarge(context, entry: entry, onCopy: () => _copyEntry(entry));
   }
 
   Future<void> _copyEntry(AccountEntry entry, {bool password = false}) async {
